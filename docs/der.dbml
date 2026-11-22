@@ -1,0 +1,140 @@
+Enum perfil_usuario {
+    CLIENTE
+    ATENDENTE
+    COZINHA
+    GERENTE
+}
+
+Enum canal_pedido {
+    APP
+    TOTEM
+    BALCAO
+    PICKUP
+    WEB
+}
+
+Enum status_pagamento {
+    PENDENTE
+    APROVADO
+    RECUSADO
+    ERRO
+}
+
+Enum tipo_movimento_estoque {
+    ENTRADA
+    SAIDA
+}
+
+Enum tipo_movimento_pontos {
+    CREDITO
+    RESGATE
+}
+
+Table unidade {
+    id integer [pk, increment]
+    nome varchar [not null]
+    cidade varchar
+    endereco varchar
+    ativa boolean [default: true]
+}
+
+Table usuario {
+    id integer [pk, increment]
+    nome varchar [not null]
+    email varchar [not null, unique]
+    senha_hash varchar [not null]
+    perfil perfil_usuario [not null]
+    unidade_id integer [ref: > unidade.id, note: 'preenchido para funcionarios']
+    ativo boolean [default: true]
+    criado_em datetime
+}
+
+Table produto {
+    id integer [pk, increment]
+    nome varchar [not null]
+    descricao varchar
+    preco_base decimal [not null]
+    ativo boolean [default: true]
+}
+
+Table cardapio_unidade {
+  id integer [pk, increment]
+  unidade_id integer [not null, ref: > unidade.id]
+  produto_id integer [not null, ref: > produto.id]
+  preco decimal [not null]
+  disponivel boolean [default: true]
+
+  indexes {
+    (unidade_id, produto_id) [unique]
+  }
+}
+
+Table estoque {
+  id integer [pk, increment]
+  unidade_id integer [not null, ref: > unidade.id]
+  produto_id integer [not null, ref: > produto.id]
+  quantidade integer [not null, default: 0]
+
+  indexes {
+    (unidade_id, produto_id) [unique]
+  }
+}
+
+Table movimento_estoque {
+  id integer [pk, increment]
+  estoque_id integer [not null, ref: > estoque.id]
+  tipo tipo_movimento_estoque [not null]
+  quantidade integer [not null]
+  motivo varchar
+  pedido_id integer [ref: > pedido.id]
+  criado_em datetime
+}
+
+Table pedido {
+  id integer [pk, increment]
+  cliente_id integer [ref: > usuario.id, note: 'pode ser nulo (totem/balcao)']
+  unidade_id integer [not null, ref: > unidade.id]
+  canal_pedido canal_pedido [not null]
+  status status_pedido [not null]
+  valor_total decimal [not null]
+  criado_em datetime
+  atualizado_em datetime
+}
+
+Table item_pedido {
+  id integer [pk, increment]
+  pedido_id integer [not null, ref: > pedido.id]
+  produto_id integer [not null, ref: > produto.id]
+  quantidade integer [not null]
+  preco_unitario decimal [not null]
+}
+
+Table pagamento {
+  id integer [pk, increment]
+  pedido_id integer [not null, ref: > pedido.id]
+  forma_pagamento varchar [not null]
+  status status_pagamento [not null]
+  valor decimal [not null]
+  idempotency_key varchar [unique]
+  resposta_gateway text [note: 'payload devolvido pelo mock']
+  criado_em datetime
+}
+
+Table fidelidade_movimento {
+  id integer [pk, increment]
+  usuario_id integer [not null, ref: > usuario.id]
+  pedido_id integer [ref: > pedido.id]
+  tipo tipo_movimento_pontos [not null]
+  pontos integer [not null]
+  criado_em datetime
+}
+
+Table auditoria_log {
+  id integer [pk, increment]
+  usuario_id integer [ref: > usuario.id]
+  acao varchar [not null]
+  entidade varchar [not null]
+  entidade_id integer
+  detalhes text
+  criado_em datetime
+}
