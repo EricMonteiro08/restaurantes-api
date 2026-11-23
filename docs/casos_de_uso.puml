@@ -1,0 +1,47 @@
+@startuml
+left to right direction
+actor "Cliente" as Cliente
+actor "Atendente" as Atendente
+actor "Cozinha" as Cozinha
+actor "Gerente / Administrador" as Gerente
+actor "Gateway de Pagamento (mock)" as Gateway
+
+rectangle "Sistema Back-end da Rede de Restaurantes" {
+  usecase "Autenticar (login)" as UC01
+  usecase "Consultar cardápio da unidade" as UC02
+  usecase "Realizar pedido" as UC03
+  usecase "Validar estoque" as UC04
+  usecase "Solicitar pagamento" as UC05
+  usecase "Consultar pedidos\n(filtro por canal e status)" as UC06
+  usecase "Atualizar status do pedido" as UC07
+  usecase "Cancelar pedido" as UC08
+  usecase "Gerenciar estoque" as UC09
+  usecase "Gerenciar produtos e cardápio" as UC10
+  usecase "Gerenciar unidades e usuários" as UC11
+  usecase "Consultar e resgatar pontos" as UC12
+}
+
+Cliente --> UC01
+Cliente --> UC02
+Cliente --> UC03
+Cliente --> UC05
+Cliente --> UC06
+Cliente --> UC12
+
+Atendente --> UC03
+Atendente --> UC06
+Atendente --> UC08
+
+Cozinha --> UC06
+Cozinha --> UC07
+
+Gerente --> UC09
+Gerente --> UC10
+Gerente --> UC11
+Gerente --> UC07
+Gerente --> UC08
+Gerente --> UC06
+
+UC03 ..> UC04 : <<include>>
+UC05 --> Gateway
+@enduml
