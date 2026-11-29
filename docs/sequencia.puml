@@ -1,0 +1,47 @@
+@startuml
+actor Cliente
+participant "API\n(Controller)" as API
+participant "PedidoService\n(Application)" as Service
+participant "Estoque\n(domain)" as Estoque
+database "Banco" as DB
+participant "GatewayMock\n(infrastructure)" as Gateway
+
+Cliente -> API : POST /pedidos (JWT, canalPedido, itens)
+API -> API : valida token, perfil e campos
+API -> Service : criarPedido(dados)
+Service -> DB : busca unidade e produtos
+alt unidade ou produto inexistente
+  Service --> API : erro
+  API --> Cliente : 404
+end
+Service -> Estoque : baixar(itens)
+alt estoque insuficiente
+  Estoque --> Service : erro
+  Service --> API : erro
+  API --> Cliente : 409
+end
+Service -> DB : grava pedido (AGUARDANDO_PAGAMENTO), itens e movimento de estoque
+Service -> DB : grava auditoria
+API --> Cliente : 201 (pedido criado)
+
+Cliente -> API : POST /pagamentos (pedidos, Idempotency-Key)
+API -> Service : pagar(pedidoId)
+Service -> DB : registra pagamento (PENDENTE)
+Service -> Gateway : solicitarPagamento(valor)
+alt aprovado
+  Gateway --> Service : APROVADO + payload
+  Service -> DB : pagamento APROVADO, pedido PAGO
+  Service -> DB : credita pontos (se houver consentimento)
+  API --> Cliente : 200 (aprovado)
+else recusado
+  Gateway --> Service : RECUSADO + payload
+  Service -> Estoque : repo(itens)
+  Service -> DB : pagamento RECUSADO, pedido PAGAMENTO_RECUSADO
+  API --> Cliente : 200 (recusado)
+else timeout ou falha
+  Gateway --> Service : erro
+  Service -> DB : pagamento ERRO
+  API --> Cliente : erro tratado (pode tentar de novo)
+end
+Service -> DB : grava auditoria
+@enduml

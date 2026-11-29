@@ -1,0 +1,109 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+Enum PerfilUsuário {
+    CLIENTE
+    ATENDENTE
+    COZINHA
+    GERENTE
+}
+
+enum StatusPedido {
+    AGUARDANDO_PAGAMENTO
+    PAGO
+    EM_PREPARO
+    PRONTO
+    ENTREGUE
+    CANCELADO
+    PAGAMENTO_RECUSADO
+}
+
+enum StatusPagamento {
+    PENDENTE
+    APROVADO
+    RECUSADO
+    ERRO
+}
+
+class Usuario {
+    id
+    nome
+    email
+    senhaHash
+    perfil
+    autenticar
+    temPermissao()
+}
+
+class Produto {
+  id
+  nome
+  precoBase
+  ativo
+}
+
+class CardapioUnidade {
+  preco
+  disponivel
+}
+
+class Estoque {
+  quantidade
+  temSaldo(qtd)
+  baixar(qtd)
+  repor(qtd)
+}
+
+class Pedido {
+  id
+  canalPedido
+  status
+  valorTotal
+  calcularTotal()
+  alterarStatus(novo)
+  cancelar()
+}
+
+class ItemPedido {
+  quantidade
+  precoUnitario
+  subtotal()
+}
+
+class Pagamento {
+  id
+  formaPagamento
+  status
+  valor
+  idempotencyKey
+  respostaGateway
+}
+
+class FidelidadeMovimento {
+  tipo
+  pontos
+}
+
+class AuditoriaLog {
+  acao
+  entidade
+  criadoEm
+}
+
+Unidade "1" -- "0..*" Pedido
+Unidade "1" -- "0..*" Estoque
+Unidade "1" -- "0..*" CardapioUnidade
+Produto "1" -- "0..*" CardapioUnidade
+Produto "1" -- "0..*" Estoque
+Usuario "0..1" -- "0..*" Pedido : faz
+Pedido "1" *-- "1..*" ItemPedido
+Produto "1" -- "0..*" ItemPedido
+Pedido "1" -- "0..*" Pagamento
+Usuario "1" -- "0..*" FidelidadeMovimento
+Pedido "1" -- "0..*" FidelidadeMovimento
+Usuario "0..1" -- "0..*" AuditoriaLog
+Pedido --> CanalPedido
+Pedido --> StatusPedido
+Pagamento --> StatusPagamento
+Usuario --> PerfilUsuario
+@enduml
