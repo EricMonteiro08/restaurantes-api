@@ -16,7 +16,7 @@ router_usuarios = APIRouter(prefix="/usuarios", tags=["Usuários"])
 def login(dados: LoginEntrada, db: Session = Depends(get_db)):
     usuario = db.query(Usuario).filter(Usuario.email == dados.email).first()
     if usuario is None or not verificar_senha(dados.senha, usuario.senha_hash):
-        raise ErroNegocio(401, "CREDENCIAIS INVALIDAS" "E-mail ou senha incorretos")
+        raise ErroNegocio(401, "CREDENCIAIS_INVALIDAS", "E-mail ou senha incorretos")
     return TokenSaida(accessToken=criar_token(usuario.id, usuario.perfil.value))
 
 
