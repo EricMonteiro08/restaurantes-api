@@ -89,6 +89,12 @@ erros = pasta("4 - Erros", [
         corpo={"nome": "Teste", "preco_base": 10}),
 ])
 
+auditoria = pasta("5 - Auditoria", [
+    req("T19 Ação sensível gera registro de auditoria", "GET", "/auditoria?acao=CRIAR_PRODUTO", token="tokenGerente",
+        testes=['pm.test("Há registro de criação de produto", function () { const j = pm.response.json(); pm.expect(j.length).to.be.above(0); pm.expect(j[0].acao).to.eql("CRIAR_PRODUTO"); });']),
+    req("T20 Auditoria como cliente (403)", "GET", "/auditoria", token="tokenCliente", status=403),
+])
+
 colecao = {
     "info": {
         "name": "API Rede de Restaurantes",
@@ -100,7 +106,7 @@ colecao = {
         {"key": "tokenCliente", "value": ""},
         {"key": "produtoId", "value": ""},
     ],
-    "item": [auth, produtos, estoque, erros],
+    "item": [auth, produtos, estoque, erros, auditoria],
 }
 
 with open("postman/Rede_Restaurantes.postman_collection.json", "w", encoding="utf-8") as f:
