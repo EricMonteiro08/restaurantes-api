@@ -54,6 +54,7 @@ Senha de todos: `Senha@123`
 | Unidades | `GET /unidades` |
 | Produtos | `POST /produtos` (GERENTE), `GET /produtos`, `GET /produtos/{id}`, `PUT /produtos/{id}` (GERENTE) |
 | Estoque | `POST /estoque/movimentos` (GERENTE), `GET /estoque/unidades/{id}` |
+| Auditoria | `GET /auditoria` (GERENTE) |
 
 Erros seguem um padrão único: `timestamp`, `status`, `codigo`, `mensagem`, `detalhes`.
 
@@ -61,7 +62,7 @@ Erros seguem um padrão único: `timestamp`, `status`, `codigo`, `mensagem`, `de
 1. Rode o seed e deixe a API ligada.
 2. No Postman: **Import** e selecione `postman/Rede_Restaurantes.postman_collection.json`.
 3. Clique com o botão direito na coleção → **Run collection** → **Run**.
-4. Resultado esperado: 34 verificações aprovadas (18 requisições, T01 a T18).
+4. Resultado esperado: 40 verificações aprovadas (20 requisições, T01 a T20).
 
 Se rodar a coleção várias vezes e algum teste de estoque falhar, rode `python seed.py` de novo (com a API parada) para resetar.
 
